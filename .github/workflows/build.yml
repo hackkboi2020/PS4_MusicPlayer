@@ -1,0 +1,26 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      OO_PS4_TOOLCHAIN: ${{ github.workspace }}/toolchain/OpenOrbis/PS4Toolchain
+      DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain and dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld
+          # The PKG tool is built on old .NET and needs OpenSSL 1.1
+          curl -sfL -o libssl1.1.deb http://archive.ubuntu.com/ubuntu/pool/main/o/openssl/libssl1.1_1.1.1f-1ubuntu2.24_amd64.deb
+          sudo dpkg -i libssl1.1.deb
+          mkdir toolchain
+          curl -sfL -o tc.tar.gz https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz
+          tar xzf tc.tar.gz -C toolchain
+          chmod +x toolchain/OpenOrbis/PS4Toolchain/bin/linux/*
+      - run: make
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wave-v2-pkg
+          path: "*.pkg"

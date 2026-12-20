@@ -1,0 +1,7 @@
+build/
+*.pkg
+eboot.bin
+pkg.gp4
+sce_module/
+sce_sys/param.sfo
+sce_sys/about/
